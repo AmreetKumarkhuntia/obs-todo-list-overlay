@@ -12,19 +12,26 @@ A SvelteKit-based OBS (Open Broadcaster Software) todo list overlay application 
 ## Architecture
 
 ### Pages & Routes
-1. **`/` (Overlay Page)**: Displays todo list for OBS
+1. **`/` (Landing Page)**: Welcome page with quick start guide
+   - Overview of the application
+   - Step-by-step instructions
+   - Links to management page
+
+2. **`/todo` (Overlay Page)**: Displays todo list for OBS
    - Accepts `?todo=` query parameter with base64-encoded JSON
    - Transparent background for OBS compatibility
    - Read-only display (no user interactions)
 
-2. **`/manage` (Editor/Admin Page)**: Management interface
+3. **`/manage` (Editor/Admin Page)**: Management interface
    - Edit todo items and status using Vergins components
    - Live preview of overlay
    - Generate base64-encoded URL
    - Copy-to-clipboard for OBS setup
 
+4. **404 Handling**: Redirects to homepage after 2 seconds
+
 ### Data Format
-URL parameter format: `/?todo=BASE64_ENCODED_JSON`
+URL parameter format: `/todo?todo=BASE64_ENCODED_JSON`
 
 Example JSON structure:
 ```json
@@ -41,7 +48,10 @@ Example JSON structure:
 ```
 /src
   /routes
-    +page.svelte           - OBS overlay page (reads ?todo= param)
+    +page.svelte           - Landing page with guide
+    +error.svelte          - 404 handler (redirects to /)
+    /todo
+      +page.svelte         - OBS overlay page (reads ?todo= param)
     /manage
       +page.svelte         - Management/editor page
   /lib
@@ -62,7 +72,7 @@ npm run dev
 
 ### Testing in OBS
 1. Run dev server: `npm run dev` (typically http://localhost:5173)
-2. In OBS: Add Browser Source → URL: `http://localhost:5173/?todo=<encoded_string>`
+2. In OBS: Add Browser Source → URL: `http://localhost:5173/todo?todo=<encoded_string>`
 3. Set Width/Height (e.g., 1920x1080), check "Shutdown source when not visible"
 4. Use `/manage` page to generate test URLs
 

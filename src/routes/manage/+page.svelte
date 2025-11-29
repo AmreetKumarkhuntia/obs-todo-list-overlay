@@ -2,6 +2,8 @@
 	import 'vergins/css/improved-theme-2';
 	import { encodeConfig, getDefaultConfig, type TodoConfig } from '$lib/utils';
 	import { Button, Card, InputField, Checkbox } from 'vergins';
+	import Header from '$lib/components/Header.svelte';
+	import Footer from '$lib/components/Footer.svelte';
 
 	let config: TodoConfig = getDefaultConfig();
 	let generatedUrl = '';
@@ -13,7 +15,7 @@
 		const encoded = encodeConfig(config);
 		const baseUrl = typeof window !== 'undefined' ? window.location.origin : '';
 		const chromaParam = useChromaKey ? '&chroma=true' : '';
-		generatedUrl = `${baseUrl}/?todo=${encoded}${chromaParam}`;
+		generatedUrl = `${baseUrl}/todo?todo=${encoded}${chromaParam}`;
 	}
 
 	// Copy URL to clipboard
@@ -79,10 +81,10 @@
 </svelte:head>
 
 <div class="container">
-	<div class="header">
-		<h1>🎬 OBS Todo List Manager</h1>
-		<p>Edit your todo list and generate the overlay URL for OBS</p>
-	</div>
+	<Header 
+		title="🎬 OBS Todo List Manager" 
+		subtitle="Edit your todo list and generate the overlay URL for OBS"
+	/>
 
 	<div class="content">
 		<!-- Editor Section -->
@@ -187,7 +189,7 @@
 				<h2>Live Preview</h2>
 				<div class="preview-container">
 					<iframe
-						src="/?todo={encodeConfig(config)}{useChromaKey ? '&chroma=true' : ''}"
+						src="/todo?todo={encodeConfig(config)}{useChromaKey ? '&chroma=true' : ''}"
 						title="Overlay Preview"
 						class:chroma-preview={useChromaKey}
 					></iframe>
@@ -198,32 +200,10 @@
 </div>
 
 <style>
-	:global(body) {
-		margin: 0;
-		background: #f5f5f5;
-		font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-	}
-
 	.container {
 		max-width: 1400px;
 		margin: 0 auto;
 		padding: 2rem;
-	}
-
-	.header {
-		text-align: center;
-		margin-bottom: 2rem;
-	}
-
-	.header h1 {
-		font-size: 2.5rem;
-		margin: 0 0 0.5rem 0;
-		color: #333;
-	}
-
-	.header p {
-		color: #666;
-		font-size: 1.1rem;
 	}
 
 	.content {
@@ -238,10 +218,12 @@
 		}
 	}
 
-	.editor-section h2,
-	.preview-section h2 {
+	.editor-section :global(h2),
+	.preview-section :global(h2) {
 		margin-top: 0;
-		color: #333;
+		color: var(--primary-color, #08365c);
+		font-size: var(--font-xl, 24px);
+		font-weight: var(--font-weight-bold, 700);
 	}
 
 	/* Form Styles */
@@ -252,21 +234,22 @@
 	.form-group label {
 		display: block;
 		margin-bottom: 0.5rem;
-		font-weight: 600;
-		color: #333;
+		font-weight: var(--font-weight-semi-bold, 600);
+		color: var(--text-primary-color, #001f3f);
+		font-size: var(--font-base, 14px);
 	}
 
 	.checkbox-label {
 		display: flex !important;
 		align-items: center;
 		gap: 0.5rem;
-		font-weight: 600 !important;
+		font-weight: var(--font-weight-semi-bold, 600) !important;
 		cursor: pointer;
 	}
 
 	.help-text {
-		font-size: 0.9rem;
-		color: #666;
+		font-size: var(--font-sm, 12px);
+		color: var(--text-secondary-color, #08365c);
 		margin: 0.5rem 0 0 0;
 	}
 
@@ -284,7 +267,9 @@
 
 	.todos-header h3 {
 		margin: 0;
-		color: #333;
+		color: var(--text-primary-color, #001f3f);
+		font-size: var(--font-lg, 20px);
+		font-weight: var(--font-weight-semi-bold, 600);
 	}
 
 	.todo-items {
@@ -298,9 +283,14 @@
 		align-items: center;
 		gap: 1rem;
 		padding: 1.25rem 1rem;
-		background: #f9f9f9;
-		border-radius: 8px;
-		border: 1px solid #e0e0e0;
+		background: var(--light-color-accent, #f5f5f5);
+		border-radius: var(--card-border-radius, 8px);
+		border: 1px solid var(--border-color, #e0e0e0);
+		transition: border-color var(--transition-fast, 0.3s);
+	}
+
+	.todo-editor-item:hover {
+		border-color: var(--secondary-color, #2e8bc0);
 	}
 
 	.todo-editor-item :global(.input-wrapper) {
@@ -308,12 +298,12 @@
 	}
 
 	:global(.delete-btn) {
-		border-color: #f44336 !important;
-		color: #f44336 !important;
+		border-color: var(--danger-color, #f44336) !important;
+		color: var(--danger-color, #f44336) !important;
 	}
 
 	:global(.delete-btn:hover) {
-		background: #f44336 !important;
+		background: var(--danger-color, #f44336) !important;
 		color: white !important;
 	}
 
@@ -328,38 +318,41 @@
 	.url-input {
 		flex: 1;
 		padding: 0.75rem;
-		border: 1px solid #ddd;
-		border-radius: 6px;
-		font-family: 'Monaco', 'Menlo', 'Consolas', monospace;
-		font-size: 0.9rem;
-		background: #f9f9f9;
-		color: #333;
+		border: 1px solid var(--border-color, #ddd);
+		border-radius: var(--card-border-radius, 6px);
+		font-family: var(--font-family-roboto-mono, 'Monaco', 'Menlo', 'Consolas', monospace);
+		font-size: var(--font-sm, 12px);
+		background: var(--light-color-accent, #f9f9f9);
+		color: var(--text-primary-color, #001f3f);
 		cursor: text;
 		user-select: all;
+		transition: border-color var(--transition-fast, 0.3s), background var(--transition-fast, 0.3s);
 	}
 
 	.url-input:focus {
 		outline: none;
-		border-color: #2196F3;
-		background: #fff;
+		border-color: var(--secondary-color, #2e8bc0);
+		background: var(--light-color-text, #fff);
 	}
 
 	.url-input::selection {
-		background: #2196F3;
+		background: var(--secondary-color, #2e8bc0);
 		color: white;
 	}
 
 	/* Instructions */
 	.instructions {
-		background: #f9f9f9;
+		background: var(--light-color-accent, #f9f9f9);
 		padding: 1.5rem;
-		border-radius: 8px;
+		border-radius: var(--card-border-radius, 8px);
 		margin-top: 1.5rem;
 	}
 
 	.instructions h3 {
 		margin-top: 0;
-		color: #333;
+		color: var(--text-primary-color, #001f3f);
+		font-size: var(--font-lg, 20px);
+		font-weight: var(--font-weight-semi-bold, 600);
 	}
 
 	.instructions ol {
@@ -369,7 +362,8 @@
 
 	.instructions li {
 		margin-bottom: 0.5rem;
-		color: #555;
+		color: var(--text-secondary-color, #08365c);
+		font-size: var(--font-base, 14px);
 	}
 
 	/* Preview */
@@ -378,9 +372,9 @@
 		width: 100%;
 		padding-bottom: 56.25%; /* 16:9 aspect ratio */
 		background: #000;
-		border-radius: 8px;
+		border-radius: var(--card-border-radius, 8px);
 		overflow: scroll;
-        height: 500px;
+		height: 500px;
 	}
 
 	.preview-container iframe {
@@ -390,7 +384,7 @@
 		width: 100%;
 		height: 100%;
 		border: none;
-        overflow: scroll;
+		overflow: scroll;
 	}
 
 	.preview-container iframe.chroma-preview {

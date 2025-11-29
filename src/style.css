@@ -1,5 +1,32 @@
+/* Global overrides for Vergins theme */
 :root {
+    /* Card customization */
     --card-height: auto;
     --card-width: auto;
+    --card-margin: 32px;
     --card-hover-scale: 1;
+}
+
+/* Global body styling using Vergins variables */
+body {
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    background: var(--background-color-opaque, #ffffff);
+    font-family: var(--global-font-family, 'Open Sans', sans-serif);
+    color: var(--text-primary-color, #001f3f);
+    font-size: var(--font-base, 14px);
+    line-height: var(--line-height-body, 1.5);
+}
+
+/* Link styling */
+a {
+    color: var(--secondary-color, #2e8bc0);
+    text-decoration: none;
+    transition: color var(--transition-fast, 0.3s);
+}
+
+a:hover {
+    color: var(--primary-color, #08365c);
+    text-decoration: underline;
 }
