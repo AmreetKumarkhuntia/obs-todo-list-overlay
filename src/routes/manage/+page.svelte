@@ -1,5 +1,4 @@
 <script lang="ts">
-	import 'vergins/css/improved-theme-2';
 	import { encodeConfig, getDefaultConfig, type TodoConfig } from '$lib/utils';
 	import { Button, Card, InputField, Checkbox } from 'vergins';
 	import Header from '$lib/components/Header.svelte';

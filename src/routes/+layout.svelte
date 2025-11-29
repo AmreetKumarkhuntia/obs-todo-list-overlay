@@ -1,7 +1,8 @@
 <script lang="ts">
 	import favicon from '$lib/assets/favicon.svg';
-	import 'vergins/css/improved-theme-2'
-	import '../style.css'
+	// Import Vergins theme first, then our custom overrides
+	import 'vergins/css/improved-theme-2';
+	import '../app.css';
 
 	let { children } = $props();
 </script>
