@@ -1,0 +1,399 @@
+<script lang="ts">
+	import 'vergins/css/improved-theme-2';
+	import { encodeConfig, getDefaultConfig, type TodoConfig } from '$lib/utils';
+	import { Button, Card, InputField, Checkbox } from 'vergins';
+
+	let config: TodoConfig = getDefaultConfig();
+	let generatedUrl = '';
+	let useChromaKey = false;
+	let copySuccess = false;
+
+	// Generate the overlay URL with encoded config
+	function generateUrl() {
+		const encoded = encodeConfig(config);
+		const baseUrl = typeof window !== 'undefined' ? window.location.origin : '';
+		const chromaParam = useChromaKey ? '&chroma=true' : '';
+		generatedUrl = `${baseUrl}/?todo=${encoded}${chromaParam}`;
+	}
+
+	// Copy URL to clipboard
+	async function copyToClipboard() {
+		try {
+			await navigator.clipboard.writeText(generatedUrl);
+			copySuccess = true;
+			setTimeout(() => {
+				copySuccess = false;
+			}, 2000);
+		} catch (err) {
+			console.error('Failed to copy:', err);
+		}
+	}
+
+	// Select all text when URL input is clicked
+	function selectAllText(event: MouseEvent) {
+		const target = event.target as HTMLInputElement;
+		target.select();
+	}
+
+	// Add new todo item
+	function addTodo() {
+		const newId = config.todos.length > 0 
+			? Math.max(...config.todos.map(t => t.id)) + 1 
+			: 1;
+		
+		config.todos = [
+			...config.todos,
+			{ id: newId, text: 'New task', completed: false }
+		];
+		generateUrl();
+	}
+
+	// Remove todo item
+	function removeTodo(id: number) {
+		config.todos = config.todos.filter(t => t.id !== id);
+		generateUrl();
+	}
+
+	// Toggle todo completion
+	function toggleTodo(id: number) {
+		config.todos = config.todos.map(t => 
+			t.id === id ? { ...t, completed: !t.completed } : t
+		);
+		generateUrl();
+	}
+
+	// Update todo text
+	function updateTodoText(id: number, text: string) {
+		config.todos = config.todos.map(t => 
+			t.id === id ? { ...t, text } : t
+		);
+		generateUrl();
+	}
+
+	// Generate URL on initial load
+	generateUrl();
+</script>
+
+<svelte:head>
+	<title>OBS Todo List - Management</title>
+</svelte:head>
+
+<div class="container">
+	<div class="header">
+		<h1>🎬 OBS Todo List Manager</h1>
+		<p>Edit your todo list and generate the overlay URL for OBS</p>
+	</div>
+
+	<div class="content">
+		<!-- Editor Section -->
+		<div class="editor-section">
+			<Card>
+				<h2>Edit Todo List</h2>
+				
+				<div class="form-group">
+					<label for="status">Status</label>
+					<InputField
+						bind:value={config.status}
+						placeholder="e.g., active, in-progress"
+						onInput={generateUrl}
+					/>
+				</div>
+
+				<div class="todos-section">
+					<div class="todos-header">
+						<h3>Tasks ({config.todos.length})</h3>
+						<Button onClick={addTodo} size="medium" type="filled">+ Add Task</Button>
+					</div>
+
+					<div class="todo-items">
+						{#each config.todos as todo (todo.id)}
+							<div class="todo-editor-item">
+								<Checkbox
+									bind:checked={todo.completed}
+									on:change={() => generateUrl()}
+								/>
+								<InputField
+									bind:value={todo.text}
+									placeholder="Task description"
+									onInput={generateUrl}
+								/>
+								<Button 
+									onClick={() => removeTodo(todo.id)}
+									size="small"
+									type="outlined"
+									componentClass="delete-btn"
+								>
+									🗑️
+								</Button>
+							</div>
+						{/each}
+					</div>
+				</div>
+
+				<div class="form-group">
+					<label class="checkbox-label">
+						<Checkbox
+							bind:checked={useChromaKey}
+							on:change={generateUrl}
+						/>
+						<span>Use Chroma Key (Green Screen)</span>
+					</label>
+					<p class="help-text">
+						Enable this for green screen background, or leave disabled for transparent background
+					</p>
+				</div>
+			</Card>
+		</div>
+
+		<!-- Preview & URL Section -->
+		<div class="preview-section">
+			<Card>
+				<h2>Generated URL</h2>
+				<div class="url-container">
+					<input
+						type="text"
+						class="url-input"
+						value={generatedUrl}
+						readonly
+						placeholder="URL will appear here"
+						on:click={selectAllText}
+					/>
+					<Button 
+						onClick={copyToClipboard} 
+						disabled={!generatedUrl}
+						size="medium"
+						type="filled"
+					>
+						{copySuccess ? '✅ Copied!' : '📋 Copy'}
+					</Button>
+				</div>
+
+				<div class="instructions">
+					<h3>How to use in OBS:</h3>
+					<ol>
+						<li>Copy the URL above</li>
+						<li>In OBS, add a <strong>Browser Source</strong></li>
+						<li>Paste the URL</li>
+						<li>Set Width: 1920, Height: 1080 (or your preferred size)</li>
+						<li>Check "Shutdown source when not visible" for better performance</li>
+						{#if useChromaKey}
+							<li>Add a <strong>Chroma Key</strong> filter and select green color</li>
+						{/if}
+					</ol>
+				</div>
+			</Card>
+
+			<Card>
+				<h2>Live Preview</h2>
+				<div class="preview-container">
+					<iframe
+						src="/?todo={encodeConfig(config)}{useChromaKey ? '&chroma=true' : ''}"
+						title="Overlay Preview"
+						class:chroma-preview={useChromaKey}
+					></iframe>
+				</div>
+			</Card>
+		</div>
+	</div>
+</div>
+
+<style>
+	:global(body) {
+		margin: 0;
+		background: #f5f5f5;
+		font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+	}
+
+	.container {
+		max-width: 1400px;
+		margin: 0 auto;
+		padding: 2rem;
+	}
+
+	.header {
+		text-align: center;
+		margin-bottom: 2rem;
+	}
+
+	.header h1 {
+		font-size: 2.5rem;
+		margin: 0 0 0.5rem 0;
+		color: #333;
+	}
+
+	.header p {
+		color: #666;
+		font-size: 1.1rem;
+	}
+
+	.content {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 2rem;
+	}
+
+	@media (max-width: 1024px) {
+		.content {
+			grid-template-columns: 1fr;
+		}
+	}
+
+	.editor-section h2,
+	.preview-section h2 {
+		margin-top: 0;
+		color: #333;
+	}
+
+	/* Form Styles */
+	.form-group {
+		margin-bottom: 1.5rem;
+	}
+
+	.form-group label {
+		display: block;
+		margin-bottom: 0.5rem;
+		font-weight: 600;
+		color: #333;
+	}
+
+	.checkbox-label {
+		display: flex !important;
+		align-items: center;
+		gap: 0.5rem;
+		font-weight: 600 !important;
+		cursor: pointer;
+	}
+
+	.help-text {
+		font-size: 0.9rem;
+		color: #666;
+		margin: 0.5rem 0 0 0;
+	}
+
+	/* Todos Section */
+	.todos-section {
+		margin: 1.5rem 0;
+	}
+
+	.todos-header {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		margin-bottom: 1rem;
+	}
+
+	.todos-header h3 {
+		margin: 0;
+		color: #333;
+	}
+
+	.todo-items {
+		display: flex;
+		flex-direction: column;
+		gap: 0.75rem;
+	}
+
+	.todo-editor-item {
+		display: flex;
+		align-items: center;
+		gap: 1rem;
+		padding: 1.25rem 1rem;
+		background: #f9f9f9;
+		border-radius: 8px;
+		border: 1px solid #e0e0e0;
+	}
+
+	.todo-editor-item :global(.input-wrapper) {
+		flex: 1;
+	}
+
+	:global(.delete-btn) {
+		border-color: #f44336 !important;
+		color: #f44336 !important;
+	}
+
+	:global(.delete-btn:hover) {
+		background: #f44336 !important;
+		color: white !important;
+	}
+
+	/* URL Container */
+	.url-container {
+		display: flex;
+		gap: 0.75rem;
+		margin-bottom: 1.5rem;
+		align-items: flex-start;
+	}
+
+	.url-input {
+		flex: 1;
+		padding: 0.75rem;
+		border: 1px solid #ddd;
+		border-radius: 6px;
+		font-family: 'Monaco', 'Menlo', 'Consolas', monospace;
+		font-size: 0.9rem;
+		background: #f9f9f9;
+		color: #333;
+		cursor: text;
+		user-select: all;
+	}
+
+	.url-input:focus {
+		outline: none;
+		border-color: #2196F3;
+		background: #fff;
+	}
+
+	.url-input::selection {
+		background: #2196F3;
+		color: white;
+	}
+
+	/* Instructions */
+	.instructions {
+		background: #f9f9f9;
+		padding: 1.5rem;
+		border-radius: 8px;
+		margin-top: 1.5rem;
+	}
+
+	.instructions h3 {
+		margin-top: 0;
+		color: #333;
+	}
+
+	.instructions ol {
+		margin: 0;
+		padding-left: 1.5rem;
+	}
+
+	.instructions li {
+		margin-bottom: 0.5rem;
+		color: #555;
+	}
+
+	/* Preview */
+	.preview-container {
+		position: relative;
+		width: 100%;
+		padding-bottom: 56.25%; /* 16:9 aspect ratio */
+		background: #000;
+		border-radius: 8px;
+		overflow: scroll;
+        height: 500px;
+	}
+
+	.preview-container iframe {
+		position: absolute;
+		top: 0;
+		left: 0;
+		width: 100%;
+		height: 100%;
+		border: none;
+        overflow: scroll;
+	}
+
+	.preview-container iframe.chroma-preview {
+		background: #00ff00;
+	}
+</style>
