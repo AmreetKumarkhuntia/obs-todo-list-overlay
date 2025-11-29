@@ -9,8 +9,8 @@
 	let useChromaKey = false;
 	let copySuccess = false;
 
-	// Generate the overlay URL with encoded config
-	function generateUrl() {
+	// Reactive statement: automatically regenerate URL when config or useChromaKey changes
+	$: {
 		const encoded = encodeConfig(config);
 		const baseUrl = typeof window !== 'undefined' ? window.location.origin : '';
 		const chromaParam = useChromaKey ? '&chroma=true' : '';
@@ -46,33 +46,26 @@
 			...config.todos,
 			{ id: newId, text: 'New task', completed: false }
 		];
-		generateUrl();
 	}
 
 	// Remove todo item
 	function removeTodo(id: number) {
 		config.todos = config.todos.filter(t => t.id !== id);
-		generateUrl();
 	}
 
-	// Toggle todo completion
+	// Toggle todo completion (not used with bind:checked)
 	function toggleTodo(id: number) {
 		config.todos = config.todos.map(t => 
 			t.id === id ? { ...t, completed: !t.completed } : t
 		);
-		generateUrl();
 	}
 
-	// Update todo text
+	// Update todo text (not used with bind:value)
 	function updateTodoText(id: number, text: string) {
 		config.todos = config.todos.map(t => 
 			t.id === id ? { ...t, text } : t
 		);
-		generateUrl();
 	}
-
-	// Generate URL on initial load
-	generateUrl();
 </script>
 
 <svelte:head>
@@ -96,7 +89,6 @@
 					<InputField
 						bind:value={config.status}
 						placeholder="e.g., active, in-progress"
-						onInput={generateUrl}
 					/>
 				</div>
 
@@ -111,12 +103,10 @@
 							<div class="todo-editor-item">
 								<Checkbox
 									bind:checked={todo.completed}
-									on:change={() => generateUrl()}
 								/>
 								<InputField
 									bind:value={todo.text}
 									placeholder="Task description"
-									onInput={generateUrl}
 								/>
 								<Button 
 									onClick={() => removeTodo(todo.id)}
@@ -135,7 +125,6 @@
 					<label class="checkbox-label">
 						<Checkbox
 							bind:checked={useChromaKey}
-							on:change={generateUrl}
 						/>
 						<span>Use Chroma Key (Green Screen)</span>
 					</label>
