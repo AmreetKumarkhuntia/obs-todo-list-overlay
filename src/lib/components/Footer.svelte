@@ -1,3 +1,8 @@
+
+<!--
+	Footer component for overlay and management UI pages.
+	Displays a credit and GitHub link.
+-->
 <footer class="page-footer">
 	<p>Made with ❤️ for streamers | <a href="https://github.com/AmreetKumarkhuntia/obs-todo-list-overlay" target="_blank" rel="noopener noreferrer">GitHub</a></p>
 </footer>

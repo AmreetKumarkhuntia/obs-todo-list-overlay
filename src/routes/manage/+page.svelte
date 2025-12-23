@@ -1,15 +1,24 @@
 <script lang="ts">
+
+	// Management UI for editing and previewing the OBS Todo List overlay.
+	// Provides live editing, chroma key toggle, and URL generation for OBS browser source.
 	import { encodeConfig, getDefaultConfig, type TodoConfig } from '$lib/utils';
 	import { Button, Card, InputField, Checkbox } from 'vergins';
 	import Header from '$lib/components/Header.svelte';
 	import Footer from '$lib/components/Footer.svelte';
 
+
+	// Current todo list configuration (status and tasks)
 	let config: TodoConfig = getDefaultConfig();
+	// The generated overlay URL for OBS
 	let generatedUrl = '';
+	// Whether to use chroma key (green screen) background
 	let useChromaKey = false;
+	// Whether the copy-to-clipboard action succeeded
 	let copySuccess = false;
 
-	// Reactive statement: automatically regenerate URL when config or useChromaKey changes
+
+	// Whenever config or chroma key changes, regenerate the overlay URL for OBS
 	$: {
 		const encoded = encodeConfig(config);
 		const baseUrl = typeof window !== 'undefined' ? window.location.origin : '';
@@ -17,7 +26,11 @@
 		generatedUrl = `${baseUrl}/todo?todo=${encoded}${chromaParam}`;
 	}
 
-	// Copy URL to clipboard
+
+	/**
+	 * Copy the generated overlay URL to the clipboard.
+	 * Shows a success indicator for 2 seconds.
+	 */
 	async function copyToClipboard() {
 		try {
 			await navigator.clipboard.writeText(generatedUrl);
@@ -30,37 +43,53 @@
 		}
 	}
 
-	// Select all text when URL input is clicked
+
+	/**
+	 * Select all text in the URL input when clicked for easy copying.
+	 */
 	function selectAllText(event: MouseEvent) {
 		const target = event.target as HTMLInputElement;
 		target.select();
 	}
 
-	// Add new todo item
+
+	/**
+	 * Add a new todo item to the list with a unique ID and default text.
+	 */
 	function addTodo() {
 		const newId = config.todos.length > 0 
 			? Math.max(...config.todos.map(t => t.id)) + 1 
 			: 1;
-		
 		config.todos = [
 			...config.todos,
 			{ id: newId, text: 'New task', completed: false }
 		];
 	}
 
-	// Remove todo item
+
+	/**
+	 * Remove a todo item by its ID.
+	 */
 	function removeTodo(id: number) {
 		config.todos = config.todos.filter(t => t.id !== id);
 	}
 
-	// Toggle todo completion (not used with bind:checked)
+
+	/**
+	 * Toggle the completion status of a todo item by ID.
+	 * (Not used when using bind:checked directly.)
+	 */
 	function toggleTodo(id: number) {
 		config.todos = config.todos.map(t => 
 			t.id === id ? { ...t, completed: !t.completed } : t
 		);
 	}
 
-	// Update todo text (not used with bind:value)
+
+	/**
+	 * Update the text of a todo item by ID.
+	 * (Not used when using bind:value directly.)
+	 */
 	function updateTodoText(id: number, text: string) {
 		config.todos = config.todos.map(t => 
 			t.id === id ? { ...t, text } : t

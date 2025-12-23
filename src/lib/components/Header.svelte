@@ -1,4 +1,9 @@
+
 <script lang="ts">
+	/**
+	 * Header component for overlay and management UI pages.
+	 * Displays a title and optional subtitle.
+	 */
 	export let title: string;
 	export let subtitle: string = '';
 </script>
